@@ -1,31 +1,31 @@
 /* ============================================================
-   Forum Anak Peduli — Main Script (halaman publik)
+   Forum Anak Peduli — Main Script (halaman publik) FINAL
    ============================================================ */
 (function () {
   'use strict';
 
   /* ---------- HAMBURGER MENU ---------- */
   const hamburger = document.getElementById('hamburger');
-  const navLinks = document.getElementById('navLinks');
+  const mainNav = document.querySelector('.main-nav');
 
-  if (hamburger && navLinks) {
+  if (hamburger && mainNav) {
     hamburger.addEventListener('click', function (e) {
       e.stopPropagation();
-      navLinks.classList.toggle('open');
-      hamburger.textContent = navLinks.classList.contains('open') ? '✕' : '☰';
+      mainNav.classList.toggle('open');
+      hamburger.textContent = mainNav.classList.contains('open') ? '✕' : '☰';
     });
 
     document.addEventListener('click', function (e) {
-      if (!navLinks.classList.contains('open')) return;
-      if (!navLinks.contains(e.target) && e.target !== hamburger) {
-        navLinks.classList.remove('open');
+      if (!mainNav.classList.contains('open')) return;
+      if (!mainNav.contains(e.target) && e.target !== hamburger) {
+        mainNav.classList.remove('open');
         hamburger.textContent = '☰';
       }
     });
 
-    navLinks.querySelectorAll('a').forEach(function (a) {
+    mainNav.querySelectorAll('a').forEach(function (a) {
       a.addEventListener('click', function () {
-        navLinks.classList.remove('open');
+        mainNav.classList.remove('open');
         hamburger.textContent = '☰';
       });
     });
