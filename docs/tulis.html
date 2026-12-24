@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tulis Pendapat — Forum Anak Peduli</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-logos">
+      <div class="logo-item"><img src="assets/logo-forum.png" alt="Logo Forum Anak Peduli"></div>
+    </div>
+    <div class="header-title">
+      <h1>FORUM ANAK PEDULI</h1>
+      <p>Desa Siddo — Kec. Soppeng Riaja, Kab. Barru</p>
+    </div>
+    <nav class="main-nav">
+      <button class="hamburger" id="hamburger" aria-label="Menu">☰</button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">Beranda</a></li>
+        <li><a href="daftar.html">Daftar Anggota</a></li>
+        <li><a href="papan.html">Papan Aspirasi</a></li>
+        <li><a href="statistik.html">Statistik</a></li>
+        <li><a href="struktur.html">Struktur</a></li>
+        <li><a href="tentang.html">Tentang</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <section class="page-header">
+    <div class="breadcrumb"><a href="index.html">Beranda</a> / Tulis Pendapat</div>
+    <h1>Tulis Pendapat</h1>
+    <p>Sampaikan aspirasimu untuk Desa Siddo yang lebih baik</p>
+  </section>
+
+  <section>
+    <div class="saran-section">
+      <form id="formAspirasi" class="saran-form">
+        <div>
+          <label>Nama / Inisial *</label>
+          <input type="text" id="nama" required placeholder="Contoh: Ahmad Fauzi atau AF">
+        </div>
+        <div>
+          <label>Umur (opsional)</label>
+          <input type="number" id="umur" min="6" max="18" placeholder="Contoh: 10">
+        </div>
+        <div>
+          <label>Topik *</label>
+          <select id="topik" required>
+            <option value="">— Pilih Topik —</option>
+            <option value="Pendidikan">Pendidikan</option>
+            <option value="Kesehatan">Kesehatan</option>
+            <option value="Lingkungan">Lingkungan</option>
+            <option value="Perlindungan Anak">Perlindungan Anak</option>
+            <option value="Waktu Luang & Budaya">Waktu Luang &amp; Budaya</option>
+            <option value="Kegiatan">Kegiatan</option>
+          </select>
+        </div>
+        <div>
+          <label>Isi Aspirasi * (maks 300 karakter)</label>
+          <textarea id="isi" required maxlength="300" placeholder="Tulis pendapatmu di sini..."></textarea>
+          <div style="font-size:.78rem;color:var(--muted);margin-top:.3rem">
+            <span id="hitung">0</span>/300 karakter
+          </div>
+        </div>
+        <div>
+          <label>ID Anggota (opsional)</label>
+          <input type="text" id="idAnggota" placeholder="Contoh: FA-001">
+        </div>
+        <button type="submit" id="btnKirim">Kirim Aspirasi</button>
+      </form>
+      <div id="hasilAspirasi"></div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <h4>Forum Anak Peduli</h4>
+        <p style="font-size:.84rem;color:#A9D9D0">Wadah partisipasi anak Desa Siddo untuk menyuarakan pendapat dan belajar berorganisasi.</p>
+      </div>
+      <div>
+        <h4>Menu</h4>
+        <a href="index.html">Beranda</a>
+        <a href="daftar.html">Daftar Anggota</a>
+        <a href="papan.html">Papan Aspirasi</a>
+        <a href="struktur.html">Struktur</a>
+      </div>
+      <div>
+        <h4>Kontak</h4>
+        <p style="font-size:.84rem;color:#A9D9D0">Desa Siddo, Kec. Soppeng Riaja<br>Kab. Barru, Sulawesi Selatan</p>
+      </div>
+      <div>
+        <h4>Lainnya</h4>
+        <a href="statistik.html">Statistik</a>
+        <a href="tentang.html">Tentang</a>
+      </div>
+    </div>
+    <div class="copyright">© 2026 KKN-T Universitas Dipa Makassar</div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    const form = document.getElementById('formAspirasi');
+    const btn = document.getElementById('btnKirim');
+    const hasil = document.getElementById('hasilAspirasi');
+    const isiEl = document.getElementById('isi');
+    const hitung = document.getElementById('hitung');
+
+    isiEl.addEventListener('input', function () {
+      hitung.textContent = isiEl.value.length;
+    });
+
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      btn.disabled = true;
+      btn.textContent = 'Mengirim...';
+      hasil.innerHTML = '';
+
+      const body = {
+        action: 'kirimaspirasi',
+        nama: document.getElementById('nama').value.trim(),
+        umur: document.getElementById('umur').value,
+        topik: document.getElementById('topik').value,
+        isi: isiEl.value.trim(),
+        idAnggota: document.getElementById('idAnggota').value.trim()
+      };
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(body)
+        });
+        const json = await res.json();
+
+        if (!json.ok) throw new Error(json.error || 'Gagal mengirim aspirasi');
+
+        form.reset();
+        hitung.textContent = '0';
+        hasil.innerHTML =
+          '<div class="success-box reveal visible">' +
+            '<h3>✅ Aspirasi Terkirim!</h3>' +
+            '<p><strong>ID Aspirasi:</strong> ' + esc(json.id) + '</p>' +
+            '<p style="font-size:.85rem;color:var(--muted);margin-top:.6rem">Terima kasih sudah menyuarakan pendapatmu.</p>' +
+            '<a href="papan.html" class="btn btn-white" style="background:var(--tosca);color:#fff;margin-top:.8rem">Lihat Papan Aspirasi →</a>' +
+          '</div>';
+      } catch (err) {
+        hasil.innerHTML = '<div class="empty" style="border-color:var(--danger);color:var(--danger)">❌ ' + esc(err.message) + '</div>';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Kirim Aspirasi';
+      }
+    });
+  </script>
+</body>
+</html>

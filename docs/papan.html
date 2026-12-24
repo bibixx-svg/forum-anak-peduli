@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Papan Aspirasi — Forum Anak Peduli</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-logos">
+      <div class="logo-item"><img src="assets/logo-forum.png" alt="Logo Forum Anak Peduli"></div>
+    </div>
+    <div class="header-title">
+      <h1>FORUM ANAK PEDULI</h1>
+      <p>Desa Siddo — Kec. Soppeng Riaja, Kab. Barru</p>
+    </div>
+    <nav class="main-nav">
+      <button class="hamburger" id="hamburger" aria-label="Menu">☰</button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">Beranda</a></li>
+        <li><a href="daftar.html">Daftar Anggota</a></li>
+        <li><a href="papan.html" class="active">Papan Aspirasi</a></li>
+        <li><a href="statistik.html">Statistik</a></li>
+        <li><a href="struktur.html">Struktur</a></li>
+        <li><a href="tentang.html">Tentang</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <section class="page-header">
+    <div class="breadcrumb"><a href="index.html">Beranda</a> / Papan Aspirasi</div>
+    <h1>Papan Aspirasi</h1>
+    <p>Lihat pendapat teman-teman dan beri dukungan</p>
+  </section>
+
+  <section>
+    <div class="section-head reveal">
+      <h2>Semua Aspirasi</h2>
+      <p>Klik 👍 untuk mendukung aspirasi yang kamu setujui</p>
+    </div>
+    <div id="papanWrap" class="papan-wrap">
+      <div class="empty">Memuat aspirasi...</div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <h4>Forum Anak Peduli</h4>
+        <p style="font-size:.84rem;color:#A9D9D0">Wadah partisipasi anak Desa Siddo untuk menyuarakan pendapat dan belajar berorganisasi.</p>
+      </div>
+      <div>
+        <h4>Menu</h4>
+        <a href="index.html">Beranda</a>
+        <a href="daftar.html">Daftar Anggota</a>
+        <a href="papan.html">Papan Aspirasi</a>
+        <a href="struktur.html">Struktur</a>
+      </div>
+      <div>
+        <h4>Kontak</h4>
+        <p style="font-size:.84rem;color:#A9D9D0">Desa Siddo, Kec. Soppeng Riaja<br>Kab. Barru, Sulawesi Selatan</p>
+      </div>
+      <div>
+        <h4>Lainnya</h4>
+        <a href="statistik.html">Statistik</a>
+        <a href="tentang.html">Tentang</a>
+      </div>
+    </div>
+    <div class="copyright">© 2026 KKN-T Universitas Dipa Makassar</div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    function fmtDate(v) {
+      if (!v) return '-';
+      const d = new Date(v);
+      if (isNaN(d)) return v;
+      return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+    }
+
+    async function loadPapan() {
+      const wrap = document.getElementById('papanWrap');
+      wrap.innerHTML = '<div class="empty">Memuat aspirasi...</div>';
+      try {
+        const res = await fetch(API_URL + '?action=aspirasi');
+        const json = await res.json();
+        if (!json.ok || !Array.isArray(json.data)) throw new Error('Data tidak valid');
+
+        if (!json.data.length) {
+          wrap.innerHTML = '<div class="empty">Belum ada aspirasi. <a href="tulis.html" style="color:var(--tosca-dark);font-weight:600">Tulis yang pertama →</a></div>';
+          return;
+        }
+
+        // Urutkan terbaru di atas (berdasarkan ID atau Tanggal)
+        const data = json.data.slice().reverse();
+
+        wrap.innerHTML = data.map(function (a) {
+          const nama = a['Nama/Inisial'] || a.Nama || 'Anonim';
+          const duk = Number(a.Dukungan || 0);
+          const status = a.Status || 'Baru';
+          return '' +
+            '<div class="aspirasi-card reveal">' +
+              '<div class="aspirasi-top">' +
+                '<div class="aspirasi-avatar">' + esc(inisialNama(nama)) + '</div>' +
+                '<div class="aspirasi-info">' +
+                  '<strong>' + esc(nama) + '</strong>' +
+                  '<span>' + esc(fmtDate(a.Tanggal)) + ' · ' + esc(a.Topik || '-') + '</span>' +
+                '</div>' +
+                '<span class="status-badge status-' + esc(status.toLowerCase()) + '">' + esc(status) + '</span>' +
+              '</div>' +
+              '<p class="aspirasi-isi">' + esc(a.Isi) + '</p>' +
+              (a.Tanggapan ? '<div class="aspirasi-tanggapan"><strong>Tanggapan:</strong> ' + esc(a.Tanggapan) + '</div>' : '') +
+              '<div class="aspirasi-foot">' +
+                '<button class="btn-dukung" onclick="dukung(\'' + esc(a.ID) + '\', this)">👍 Dukung <span>' + duk + '</span></button>' +
+              '</div>' +
+            '</div>';
+        }).join('');
+
+        document.querySelectorAll('.reveal').forEach(function (el) {
+          if ('IntersectionObserver' in window) {
+            const io = new IntersectionObserver(function (entries) {
+              entries.forEach(function (en) {
+                if (en.isIntersecting) { en.target.classList.add('visible'); io.unobserve(en.target); }
+              });
+            }, { threshold: 0.12 });
+            io.observe(el);
+          } else {
+            el.classList.add('visible');
+          }
+        });
+
+      } catch (err) {
+        wrap.innerHTML = '<div class="empty">Gagal memuat aspirasi: ' + esc(err.message) + '</div>';
+      }
+    }
+
+    function inisialNama(nama) {
+      const parts = String(nama || '').trim().split(/\s+/).filter(Boolean);
+      if (!parts.length) return '?';
+      if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
+      return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+    }
+
+    window.dukung = async function (id, btn) {
+      btn.disabled = true;
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'dukung', id: id })
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'Gagal mendukung');
+        const span = btn.querySelector('span');
+        if (span) span.textContent = json.dukungan;
+        btn.classList.add('dukung-aktif');
+      } catch (err) {
+        alert('Gagal mendukung: ' + err.message);
+        btn.disabled = false;
+      }
+    };
+
+    loadPapan();
+  </script>
+</body>
+</html>

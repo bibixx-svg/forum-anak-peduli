@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Statistik — Forum Anak Peduli</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-logos">
+      <div class="logo-item"><img src="assets/logo-forum.png" alt="Logo Forum Anak Peduli"></div>
+    </div>
+    <div class="header-title">
+      <h1>FORUM ANAK PEDULI</h1>
+      <p>Desa Siddo — Kec. Soppeng Riaja, Kab. Barru</p>
+    </div>
+    <nav class="main-nav">
+      <button class="hamburger" id="hamburger" aria-label="Menu">☰</button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">Beranda</a></li>
+        <li><a href="daftar.html">Daftar Anggota</a></li>
+        <li><a href="papan.html">Papan Aspirasi</a></li>
+        <li><a href="statistik.html" class="active">Statistik</a></li>
+        <li><a href="struktur.html">Struktur</a></li>
+        <li><a href="tentang.html">Tentang</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <section class="page-header">
+    <div class="breadcrumb"><a href="index.html">Beranda</a> / Statistik</div>
+    <h1>Statistik Forum</h1>
+    <p>Data partisipasi anak Desa Siddo</p>
+  </section>
+
+  <section>
+    <div class="section-head reveal">
+      <h2>Ringkasan</h2>
+      <p>Angka langsung dari Google Sheets</p>
+    </div>
+    <div class="dash-grid">
+      <div class="dash-item reveal">
+        <div class="ico">👥</div>
+        <div class="num" id="totalAnggota">—</div>
+        <div class="lbl">Total Anggota</div>
+      </div>
+      <div class="dash-item reveal">
+        <div class="ico">💬</div>
+        <div class="num" id="totalAspirasi">—</div>
+        <div class="lbl">Total Aspirasi</div>
+      </div>
+      <div class="dash-item reveal">
+        <div class="ico">🏫</div>
+        <div class="num" id="totalSekolah">—</div>
+        <div class="lbl">Asal Sekolah</div>
+      </div>
+      <div class="dash-item reveal">
+        <div class="ico">🎯</div>
+        <div class="num" id="totalTopik">—</div>
+        <div class="lbl">Topik Aspirasi</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head reveal">
+      <h2>Sebaran Kategori Usia</h2>
+      <p>Jumlah anggota berdasarkan jenjang pendidikan</p>
+    </div>
+    <div id="chartKategori" class="stat-chart">
+      <div class="empty">Memuat data...</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head reveal">
+      <h2>Sebaran Asal Sekolah</h2>
+      <p>Sekolah dengan anggota terbanyak</p>
+    </div>
+    <div id="chartSekolah" class="stat-chart">
+      <div class="empty">Memuat data...</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head reveal">
+      <h2>Sebaran Topik Aspirasi</h2>
+      <p>Topik yang paling banyak dibicarakan anak</p>
+    </div>
+    <div id="chartTopik" class="stat-chart">
+      <div class="empty">Memuat data...</div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <h4>Forum Anak Peduli</h4>
+        <p style="font-size:.84rem;color:#A9D9D0">Wadah partisipasi anak Desa Siddo untuk menyuarakan pendapat dan belajar berorganisasi.</p>
+      </div>
+      <div>
+        <h4>Menu</h4>
+        <a href="index.html">Beranda</a>
+        <a href="daftar.html">Daftar Anggota</a>
+        <a href="papan.html">Papan Aspirasi</a>
+        <a href="struktur.html">Struktur</a>
+      </div>
+      <div>
+        <h4>Kontak</h4>
+        <p style="font-size:.84rem;color:#A9D9D0">Desa Siddo, Kec. Soppeng Riaja<br>Kab. Barru, Sulawesi Selatan</p>
+      </div>
+      <div>
+        <h4>Lainnya</h4>
+        <a href="statistik.html">Statistik</a>
+        <a href="tentang.html">Tentang</a>
+      </div>
+    </div>
+    <div class="copyright">© 2026 KKN-T Universitas Dipa Makassar</div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    const WARNA_CHART = ['#00BFA5', '#42A5F5', '#66BB6A', '#FF7043', '#AB47BC', '#26C6DA'];
+
+    function renderBar(containerId, data) {
+      const wrap = document.getElementById(containerId);
+      const entries = Object.entries(data || {}).filter(function (e) { return e[1] > 0; });
+      if (!entries.length) {
+        wrap.innerHTML = '<div class="empty">Belum ada data.</div>';
+        return;
+      }
+      entries.sort(function (a, b) { return b[1] - a[1]; });
+      const max = Math.max.apply(null, entries.map(function (e) { return e[1]; }));
+      wrap.innerHTML = '<div class="bar-list">' + entries.map(function (e, i) {
+        const pct = Math.round((e[1] / max) * 100);
+        const warna = WARNA_CHART[i % WARNA_CHART.length];
+        return '' +
+          '<div class="bar-row">' +
+            '<div class="bar-label">' + esc(e[0]) + '</div>' +
+            '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:' + warna + '"></div></div>' +
+            '<div class="bar-value">' + e[1] + '</div>' +
+          '</div>';
+      }).join('') + '</div>';
+    }
+
+    async function loadStatistik() {
+      try {
+        const res = await fetch(API_URL + '?action=statistik');
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'Gagal memuat statistik');
+        const d = json.data;
+
+        document.getElementById('totalAnggota').textContent = d.totalAnggota || 0;
+        document.getElementById('totalAspirasi').textContent = d.totalAspirasi || 0;
+        document.getElementById('totalSekolah').textContent = Object.keys(d.bySekolah || {}).length;
+        document.getElementById('totalTopik').textContent = Object.keys(d.byTopik || {}).length;
+
+        renderBar('chartKategori', d.byKategoriUsia);
+        renderBar('chartSekolah', d.bySekolah);
+        renderBar('chartTopik', d.byTopik);
+      } catch (err) {
+        ['chartKategori', 'chartSekolah', 'chartTopik'].forEach(function (id) {
+          document.getElementById(id).innerHTML = '<div class="empty">Gagal: ' + esc(err.message) + '</div>';
+        });
+      }
+    }
+
+    loadStatistik();
+  </script>
+</body>
+</html>

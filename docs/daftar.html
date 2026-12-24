@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daftar Anggota — Forum Anak Peduli</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-logos">
+      <div class="logo-item"><img src="assets/logo-forum.png" alt="Logo Forum Anak Peduli"></div>
+    </div>
+    <div class="header-title">
+      <h1>FORUM ANAK PEDULI</h1>
+      <p>Desa Siddo — Kec. Soppeng Riaja, Kab. Barru</p>
+    </div>
+    <nav class="main-nav">
+      <button class="hamburger" id="hamburger" aria-label="Menu">☰</button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">Beranda</a></li>
+        <li><a href="daftar.html" class="active">Daftar Anggota</a></li>
+        <li><a href="papan.html">Papan Aspirasi</a></li>
+        <li><a href="statistik.html">Statistik</a></li>
+        <li><a href="struktur.html">Struktur</a></li>
+        <li><a href="tentang.html">Tentang</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <section class="page-header">
+    <div class="breadcrumb"><a href="index.html">Beranda</a> / Daftar Anggota</div>
+    <h1>Daftar Anggota</h1>
+    <p>Isi data singkat untuk bergabung dengan Forum Anak Peduli</p>
+  </section>
+
+  <section>
+    <div class="saran-section">
+      <form id="formDaftar" class="saran-form">
+        <div>
+          <label>Nama Lengkap *</label>
+          <input type="text" id="nama" required placeholder="Contoh: Ahmad Fauzi">
+        </div>
+        <div>
+          <label>Umur (6–18 tahun) *</label>
+          <input type="number" id="umur" min="6" max="18" required placeholder="Contoh: 10">
+        </div>
+        <div>
+          <label>Jenis Kelamin *</label>
+          <select id="jk" required>
+            <option value="">— Pilih —</option>
+            <option value="L">Laki-laki</option>
+            <option value="P">Perempuan</option>
+          </select>
+        </div>
+        <div>
+          <label>Asal Sekolah *</label>
+          <input type="text" id="sekolah" required placeholder="Contoh: SDN 1 Siddo">
+        </div>
+        <div>
+          <label>Dusun (opsional)</label>
+          <input type="text" id="dusun" placeholder="Contoh: Dusun A">
+        </div>
+        <button type="submit" id="btnDaftar">Daftar Sekarang</button>
+      </form>
+      <div id="hasilDaftar"></div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <h4>Forum Anak Peduli</h4>
+        <p style="font-size:.84rem;color:#A9D9D0">Wadah partisipasi anak Desa Siddo untuk menyuarakan pendapat dan belajar berorganisasi.</p>
+      </div>
+      <div>
+        <h4>Menu</h4>
+        <a href="index.html">Beranda</a>
+        <a href="daftar.html">Daftar Anggota</a>
+        <a href="papan.html">Papan Aspirasi</a>
+        <a href="struktur.html">Struktur</a>
+      </div>
+      <div>
+        <h4>Kontak</h4>
+        <p style="font-size:.84rem;color:#A9D9D0">Desa Siddo, Kec. Soppeng Riaja<br>Kab. Barru, Sulawesi Selatan</p>
+      </div>
+      <div>
+        <h4>Lainnya</h4>
+        <a href="statistik.html">Statistik</a>
+        <a href="tentang.html">Tentang</a>
+      </div>
+    </div>
+    <div class="copyright">© 2026 KKN-T Universitas Dipa Makassar</div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    const form = document.getElementById('formDaftar');
+    const btn = document.getElementById('btnDaftar');
+    const hasil = document.getElementById('hasilDaftar');
+
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      btn.disabled = true;
+      btn.textContent = 'Mendaftar...';
+      hasil.innerHTML = '';
+
+      const body = {
+        action: 'daftaranggota',
+        nama: document.getElementById('nama').value.trim(),
+        umur: Number(document.getElementById('umur').value),
+        jk: document.getElementById('jk').value,
+        sekolah: document.getElementById('sekolah').value.trim(),
+        dusun: document.getElementById('dusun').value.trim()
+      };
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(body)
+        });
+        const json = await res.json();
+
+        if (!json.ok) throw new Error(json.error || 'Gagal mendaftar');
+
+        form.reset();
+        hasil.innerHTML =
+          '<div class="success-box reveal visible">' +
+            '<h3>🎉 Selamat, kamu terdaftar!</h3>' +
+            '<p><strong>ID Anggota:</strong> ' + esc(json.id) + '</p>' +
+            '<p><strong>Inisial:</strong> ' + esc(json.inisial) + '</p>' +
+            '<p><strong>Kategori:</strong> ' + esc(json.kategori) + '</p>' +
+            '<p style="font-size:.85rem;color:var(--muted);margin-top:.6rem">Simpan ID ini untuk mengirim aspirasi.</p>' +
+            '<a href="tulis.html" class="btn btn-white" style="background:var(--tosca);color:#fff;margin-top:.8rem">Lanjut Tulis Pendapat →</a>' +
+          '</div>';
+      } catch (err) {
+        hasil.innerHTML = '<div class="empty" style="border-color:var(--danger);color:var(--danger)">❌ ' + esc(err.message) + '</div>';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Daftar Sekarang';
+      }
+    });
+  </script>
+</body>
+</html>

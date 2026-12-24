@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Struktur Pengurus — Forum Anak Peduli</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-logos">
+      <div class="logo-item"><img src="assets/logo-forum.png" alt="Logo Forum Anak Peduli"></div>
+    </div>
+    <div class="header-title">
+      <h1>FORUM ANAK PEDULI</h1>
+      <p>Desa Siddo — Kec. Soppeng Riaja, Kab. Barru</p>
+    </div>
+    <nav class="main-nav">
+      <button class="hamburger" id="hamburger" aria-label="Menu">☰</button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">Beranda</a></li>
+        <li><a href="daftar.html">Daftar Anggota</a></li>
+        <li><a href="papan.html">Papan Aspirasi</a></li>
+        <li><a href="statistik.html">Statistik</a></li>
+        <li><a href="struktur.html" class="active">Struktur</a></li>
+        <li><a href="tentang.html">Tentang</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <section class="page-header">
+    <div class="breadcrumb"><a href="index.html">Beranda</a> / Struktur Pengurus</div>
+    <h1>Struktur Pengurus</h1>
+    <p>Pengurus Inti &amp; 5 Kluster Konvensi Hak Anak — Forum Anak Peduli Desa Siddo</p>
+  </section>
+
+  <section>
+    <div class="section-head reveal">
+      <h2>Pengurus Inti</h2>
+      <p>Ketua, Sekretaris, dan Bendahara</p>
+    </div>
+    <div id="intiWrap" class="struktur-wrap">
+      <div class="empty">Memuat pengurus inti...</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head reveal">
+      <h2>Kluster / Divisi</h2>
+      <p>5 Kluster Konvensi Hak Anak</p>
+    </div>
+    <div id="klusterWrap" class="kluster-wrap">
+      <div class="empty">Memuat data divisi...</div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <h4>Forum Anak Peduli</h4>
+        <p style="font-size:.84rem;color:#A9D9D0">Wadah partisipasi anak Desa Siddo untuk menyuarakan pendapat dan belajar berorganisasi.</p>
+      </div>
+      <div>
+        <h4>Menu</h4>
+        <a href="index.html">Beranda</a>
+        <a href="daftar.html">Daftar Anggota</a>
+        <a href="papan.html">Papan Aspirasi</a>
+        <a href="struktur.html">Struktur</a>
+      </div>
+      <div>
+        <h4>Kontak</h4>
+        <p style="font-size:.84rem;color:#A9D9D0">Desa Siddo, Kec. Soppeng Riaja<br>Kab. Barru, Sulawesi Selatan</p>
+      </div>
+      <div>
+        <h4>Lainnya</h4>
+        <a href="statistik.html">Statistik</a>
+        <a href="tentang.html">Tentang</a>
+      </div>
+    </div>
+    <div class="copyright">© 2026 KKN-T Universitas Dipa Makassar</div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    /* ===== 5 KLUSTER KONVENSI HAK ANAK + BIDANG ===== */
+    const KLUSTER = {
+      '1': {
+        nama: 'Hak Sipil dan Kebebasan',
+        bidang: 'Kebebasan berpendapat, akses informasi, identitas anak, dan partisipasi',
+        warna: '#00BFA5',
+        ikon: '🗣️'
+      },
+      '2': {
+        nama: 'Lingkungan Keluarga dan Pengasuhan Alternatif',
+        bidang: 'Peran keluarga, pengasuhan, perlindungan dalam keluarga, dan pengasuhan pengganti',
+        warna: '#42A5F5',
+        ikon: '🏠'
+      },
+      '3': {
+        nama: 'Kesehatan Dasar dan Kesejahteraan',
+        bidang: 'Kesehatan anak, gizi, air bersih, sanitasi, dan kesejahteraan',
+        warna: '#66BB6A',
+        ikon: '❤️'
+      },
+      '4': {
+        nama: 'Pendidikan, Pemanfaatan Waktu Luang & Kegiatan Budaya',
+        bidang: 'Pendidikan, bermain, rekreasi, seni, dan kegiatan budaya anak',
+        warna: '#FF7043',
+        ikon: '📚'
+      },
+      '5': {
+        nama: 'Perlindungan Khusus',
+        bidang: 'Anak rentan, korban kekerasan, pekerja anak, anak difabel, dan perlindungan khusus lainnya',
+        warna: '#AB47BC',
+        ikon: '🛡️'
+      }
+    };
+
+    const WARNA_INTI = ['#00BFA5', '#42A5F5', '#66BB6A'];
+
+    /* ===== HELPER ===== */
+    function inisial(nama) {
+      const parts = String(nama || '').trim().split(/\s+/).filter(Boolean);
+      if (!parts.length) return '?';
+      if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
+      return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+    }
+
+    function aktifkanReveal() {
+      document.querySelectorAll('.reveal').forEach(function (el) {
+        if ('IntersectionObserver' in window) {
+          const io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) {
+              if (en.isIntersecting) { en.target.classList.add('visible'); io.unobserve(en.target); }
+            });
+          }, { threshold: 0.12 });
+          io.observe(el);
+        } else {
+          el.classList.add('visible');
+        }
+      });
+    }
+
+    /* ===== LOAD DATA STRUKTUR ===== */
+    async function loadStruktur() {
+      const intiWrap = document.getElementById('intiWrap');
+      const klusterWrap = document.getElementById('klusterWrap');
+
+      try {
+        const res = await fetch(API_URL + '?action=struktur');
+        const json = await res.json();
+        if (!json.ok || !Array.isArray(json.data)) throw new Error('Data tidak valid');
+
+        if (!json.data.length) {
+          intiWrap.innerHTML = '<div class="empty">Belum ada data pengurus.</div>';
+          klusterWrap.innerHTML = '';
+          return;
+        }
+
+        /* Pisahkan: inti (Kluster kosong) vs divisi (Kluster 1-5) */
+        const inti = [];
+        const grup = {};
+        json.data.forEach(function (p) {
+          const k = String(p.Kluster == null ? '' : p.Kluster).trim();
+          if (!k) {
+            inti.push(p);
+          } else {
+            if (!grup[k]) grup[k] = [];
+            grup[k].push(p);
+          }
+        });
+
+        /* Render pengurus inti */
+        if (!inti.length) {
+          intiWrap.innerHTML = '<div class="empty">Belum ada pengurus inti.</div>';
+        } else {
+          intiWrap.innerHTML = inti.map(function (p, i) {
+            const warna = WARNA_INTI[i % WARNA_INTI.length];
+            return '' +
+              '<div class="struktur-card reveal" style="border-top:4px solid ' + warna + '">' +
+                '<div class="avatar-inisial" style="background:' + warna + '">' + esc(inisial(p.Nama)) + '</div>' +
+                '<h4>' + esc(p.Nama) + '</h4>' +
+                '<p>' + esc(p.Jabatan) + '</p>' +
+              '</div>';
+          }).join('');
+        }
+
+        /* Render kluster / divisi */
+        const urut = ['1','2','3','4','5'].filter(function (k) { return grup[k]; });
+        Object.keys(grup).forEach(function (k) { if (!urut.includes(k)) urut.push(k); });
+
+        if (!urut.length) {
+          klusterWrap.innerHTML = '<div class="empty">Belum ada data divisi.</div>';
+        } else {
+          klusterWrap.innerHTML = urut.map(function (k) {
+            const info = KLUSTER[k] || { nama: 'Kluster ' + k, bidang: '', warna: '#00BFA5', ikon: '👥' };
+            const anggota = grup[k].map(function (p) {
+              return '' +
+                '<div class="struktur-card" style="border-top:4px solid ' + info.warna + '">' +
+                  '<div class="avatar-inisial" style="background:' + info.warna + '">' + esc(inisial(p.Nama)) + '</div>' +
+                  '<h4>' + esc(p.Nama) + '</h4>' +
+                  '<p>' + esc(p.Jabatan) + '</p>' +
+                '</div>';
+            }).join('');
+
+            return '' +
+              '<div class="kluster-block reveal">' +
+                '<div class="kluster-head" style="background:' + info.warna + '">' +
+                  '<span class="kluster-ikon">' + info.ikon + '</span>' +
+                  '<span>Kluster ' + esc(k) + ' — ' + esc(info.nama) + '</span>' +
+                '</div>' +
+                (info.bidang
+                  ? '<div class="kluster-bidang" style="border-left:4px solid ' + info.warna + '">' +
+                      '<strong>Bidang:</strong> ' + esc(info.bidang) +
+                    '</div>'
+                  : '') +
+                '<div class="struktur-grid">' + anggota + '</div>' +
+              '</div>';
+          }).join('');
+        }
+
+        aktifkanReveal();
+
+      } catch (err) {
+        intiWrap.innerHTML = '<div class="empty">Gagal memuat data: ' + esc(err.message) + '</div>';
+        klusterWrap.innerHTML = '';
+      }
+    }
+
+    loadStruktur();
+  </script>
+</body>
+</html>
