@@ -1,12 +1,12 @@
 /* ============================================================
-   Forum Anak Peduli — Style Sheet FINAL v2.4
-   "Neo-Brutal Playful" + Peta Penuh + Sosmed SVG + Username
+                       Forum Anak Peduli 
    ============================================================ */
 :root{
   --yellow:#FFE600;
   --blue:#2D5BFF;
   --pink:#FF4D8D;
   --green:#00D084;
+  --red:#FF3B30;
   --black:#111111;
   --paper:#FFFDF5;
   --gray:#6B6B6B;
@@ -36,23 +36,12 @@ input,textarea,select{font-family:'DM Sans',sans-serif}
 }
 .header-logos{display:flex;align-items:center;gap:.7rem}
 .header-logos .logo-item{
-  width:52px;
-  height:52px;
-  background:transparent;
-  border:0;
-  padding:0;
-  display:grid;
-  place-items:center;
-  overflow:visible;
-  flex-shrink:0;
+  width:52px;height:52px;background:transparent;border:0;padding:0;
+  display:grid;place-items:center;overflow:visible;flex-shrink:0;
 }
 .header-logos .logo-item img{
-  max-height:100%;
-  max-width:100%;
-  width:auto;
-  height:auto;
-  object-fit:contain;
-  display:block;
+  max-height:100%;max-width:100%;width:auto;height:auto;
+  object-fit:contain;display:block;
   filter:drop-shadow(0 2px 4px rgba(0,0,0,.45));
 }
 .header-title{text-align:left;margin:0;flex:1;min-width:140px}
@@ -74,23 +63,25 @@ input,textarea,select{font-family:'DM Sans',sans-serif}
   color:var(--black);font-size:1.2rem;border:2px solid var(--white);border-radius:4px;
 }
 
-/* ============ PAGE HEADER ============ */
+/* ============ PAGE HEADER (MERAH) ============ */
 .page-header{
-  background:var(--yellow);color:var(--black);
-  padding:2.2rem 1.2rem;border-bottom:3px solid var(--black);
+  background:var(--red);
+  color:var(--white);
+  padding:2.2rem 1.2rem;
+  border-bottom:3px solid var(--black);
   position:relative;overflow:hidden;
 }
 .page-header::after{
   content:"FORUM ANAK PEDULI";
   position:absolute;right:-10px;bottom:-18px;
   font-family:'Space Grotesk',sans-serif;font-weight:700;
-  font-size:4rem;color:rgba(17,17,17,.07);white-space:nowrap;
+  font-size:4rem;color:rgba(255,255,255,.12);white-space:nowrap;
   pointer-events:none;letter-spacing:-2px;
 }
 .breadcrumb{font-size:.78rem;font-weight:500;margin-bottom:.5rem}
-.breadcrumb a{text-decoration:underline;text-decoration-thickness:2px}
+.breadcrumb a{text-decoration:underline;text-decoration-thickness:2px;color:var(--white)}
 .page-header h1{font-size:clamp(1.6rem,4vw,2.4rem);margin-bottom:.3rem;text-transform:uppercase}
-.page-header p{font-size:.9rem;max-width:600px}
+.page-header p{font-size:.9rem;max-width:600px;color:#FFE8E6}
 
 /* ============ SECTION ============ */
 section{padding:2.2rem 1.2rem;max-width:1180px;margin:0 auto}
