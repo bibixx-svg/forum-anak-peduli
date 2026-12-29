@@ -1,5 +1,5 @@
 /* ============================================================
-                       Forum Anak Peduli 
+                        Forum Anak Peduli
    ============================================================ */
 :root{
   --yellow:#FFE600;
@@ -71,13 +71,27 @@ input,textarea,select{font-family:'DM Sans',sans-serif}
   border-bottom:3px solid var(--black);
   position:relative;overflow:hidden;
 }
+
+/* Watermark utuh di semua layar (kecil di HP) */
 .page-header::after{
   content:"FORUM ANAK PEDULI";
-  position:absolute;right:-10px;bottom:-18px;
-  font-family:'Space Grotesk',sans-serif;font-weight:700;
-  font-size:4rem;color:rgba(255,255,255,.12);white-space:nowrap;
-  pointer-events:none;letter-spacing:-2px;
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:-6px;
+  text-align:right;
+  font-family:'Space Grotesk',sans-serif;
+  font-weight:700;
+  font-size:clamp(1.2rem, 5.5vw, 4rem);
+  line-height:1;
+  color:rgba(255,255,255,.14);
+  white-space:nowrap;
+  pointer-events:none;
+  letter-spacing:-1px;
+  overflow:hidden;
+  padding-right:10px;
 }
+
 .breadcrumb{font-size:.78rem;font-weight:500;margin-bottom:.5rem}
 .breadcrumb a{text-decoration:underline;text-decoration-thickness:2px;color:var(--white)}
 .page-header h1{font-size:clamp(1.6rem,4vw,2.4rem);margin-bottom:.3rem;text-transform:uppercase}
@@ -313,7 +327,6 @@ footer{background:var(--black);color:var(--white);padding:2.2rem 1.2rem 1rem;mar
 .footer-grid a:hover{color:var(--yellow);padding-left:.25rem}
 .copyright{max-width:1180px;margin:1.6rem auto 0;padding-top:1rem;border-top:1px solid #333;text-align:center;font-size:.75rem;color:#999}
 
-/* Sosmed — di footer (latar gelap) */
 .sosmed{display:flex;gap:.5rem;margin-top:.8rem;flex-wrap:wrap}
 .sosmed a{
   display:inline-flex;align-items:center;gap:.5rem;
@@ -328,7 +341,6 @@ footer{background:var(--black);color:var(--white);padding:2.2rem 1.2rem 1rem;mar
 .sosmed a svg{width:18px;height:18px;display:block;flex-shrink:0}
 .sosmed a span{font-family:'DM Sans',sans-serif;white-space:nowrap}
 
-/* Sosmed — di tentang.html (latar putih) */
 .sosmed-dark a{
   border-color:var(--black);color:var(--black);background:var(--white);
 }
@@ -448,7 +460,15 @@ footer{background:var(--black);color:var(--white);padding:2.2rem 1.2rem 1rem;mar
   section.hero{padding:2.2rem 1rem}
   .page-header{padding:1.6rem 1rem}
   .page-header h1{font-size:1.4rem}
-  .page-header::after{font-size:2.4rem;bottom:-8px}
+
+  /* Watermark kecil tapi utuh di HP */
+  .page-header::after{
+    font-size:1.1rem;
+    bottom:0;
+    padding-right:8px;
+    letter-spacing:0;
+    color:rgba(255,255,255,.16);
+  }
 
   .hero{min-height:380px}
   .hero h1{font-size:1.8rem}
