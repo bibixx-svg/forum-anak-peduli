@@ -23,9 +23,7 @@
       <ul class="nav-links" id="navLinks">
         <li><a href="index.html">Beranda</a></li>
         <li><a href="daftar.html">Daftar Anggota</a></li>
-        <li><a href="papan.html">Papan Aspirasi</a>
-        <a href="berita.html">Berita</a></li>
-        <li><a href="berita.html">Berita</a></li>
+        <li><a href="papan.html">Papan Aspirasi</a></li>
         <li><a href="berita.html" class="active">Berita</a></li>
         <li><a href="statistik.html">Statistik</a></li>
         <li><a href="struktur.html">Struktur</a></li>
@@ -72,7 +70,6 @@
         <a href="daftar.html">Daftar Anggota</a>
         <a href="papan.html">Papan Aspirasi</a>
         <a href="berita.html">Berita</a>
-        <a href="berita.html">Berita</a>
         <a href="struktur.html">Struktur</a>
       </div>
       <div>
@@ -113,26 +110,48 @@
       return img ? img.getAttribute('src') : '';
     }
 
-    async function loadBerita() {
-      const wrap = document.getElementById('beritaWrap');
+    async function ambilXml() {
       const proxies = [
-        'https://api.allorigins.win/raw?url=' + encodeURIComponent(DESA_RSS),
-        'https://corsproxy.io/?' + encodeURIComponent(DESA_RSS),
-        'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(DESA_RSS)
+        'https://r.jina.ai/' + DESA_RSS,
+        'https://api.allorigins.win/get?url=' + encodeURIComponent(DESA_RSS),
+        'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(DESA_RSS),
+        'https://corsproxy.io/?url=' + encodeURIComponent(DESA_RSS),
+        'https://api.allorigins.win/raw?url=' + encodeURIComponent(DESA_RSS)
       ];
 
-      let xmlText = '';
       for (let i = 0; i < proxies.length; i++) {
         try {
-          const res = await fetch(proxies[i]);
+          const res = await fetch(proxies[i], { cache: 'no-store' });
           if (!res.ok) continue;
-          const text = await res.text();
-          if (text.indexOf('<item>') !== -1) { xmlText = text; break; }
+          let text = await res.text();
+          let xml = text;
+
+          if (proxies[i].indexOf('allorigins.win/get') !== -1) {
+            try {
+              const j = JSON.parse(text);
+              xml = j.contents || '';
+            } catch (e) { continue; }
+          }
+
+          if (proxies[i].indexOf('r.jina.ai') !== -1) {
+            const idx = xml.indexOf('<rss');
+            if (idx !== -1) xml = xml.slice(idx);
+          }
+
+          if (xml.indexOf('<item>') !== -1) return xml;
         } catch (e) { /* coba proxy berikutnya */ }
       }
+      return '';
+    }
+
+    async function loadBerita() {
+      const wrap = document.getElementById('beritaWrap');
+      wrap.innerHTML = '<div class="empty">Memuat berita...</div>';
+
+      const xmlText = await ambilXml();
 
       if (!xmlText) {
-        wrap.innerHTML = '<div class="empty">Gagal memuat berita. Periksa koneksi atau coba lagi nanti.</div>';
+        wrap.innerHTML = '<div class="empty">Gagal memuat berita. Coba lagi nanti.</div>';
         return;
       }
 
