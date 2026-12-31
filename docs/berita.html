@@ -89,106 +89,106 @@
   <script src="js/main.js"></script>
   <script>
     const DESA_RSS = 'https://siddo.desa.id/feed';
+    const JINA_URL = 'https://r.jina.ai/' + DESA_RSS;
 
-    function fmtDate(v) {
-      if (!v) return '-';
-      const d = new Date(v);
-      if (isNaN(d)) return v;
+    function decodeHtml(s) {
+      const t = document.createElement('textarea');
+      t.innerHTML = s || '';
+      return t.value;
+    }
+
+    function fmtTanggal(s) {
+      if (!s) return '-';
+      const d = new Date(s);
+      if (isNaN(d)) return s;
       return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
     }
 
-    function bersihkan(html) {
-      const div = document.createElement('div');
-      div.innerHTML = html || '';
-      return div.textContent.replace(/\s+/g, ' ').trim();
-    }
+    // Parse output Markdown dari r.jina.ai
+    function parseBeritaJina(text) {
+      const list = [];
+      const lines = text.split(/\r?\n/);
 
-    function ambilGambar(html) {
-      const div = document.createElement('div');
-      div.innerHTML = html || '';
-      const img = div.querySelector('img');
-      return img ? img.getAttribute('src') : '';
-    }
+      for (let i = 0; i < lines.length; i++) {
+        const m = lines[i].match(/^###\s+\[(.+?)\]\((https?:\/\/[^)]+)\)/);
+        if (!m) continue;
 
-    async function ambilXml() {
-      const proxies = [
-        'https://r.jina.ai/' + DESA_RSS,
-        'https://api.allorigins.win/get?url=' + encodeURIComponent(DESA_RSS),
-        'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(DESA_RSS),
-        'https://corsproxy.io/?url=' + encodeURIComponent(DESA_RSS),
-        'https://api.allorigins.win/raw?url=' + encodeURIComponent(DESA_RSS)
-      ];
+        const judul = m[1].trim();
+        const link = m[2].trim();
 
-      for (let i = 0; i < proxies.length; i++) {
-        try {
-          const res = await fetch(proxies[i], { cache: 'no-store' });
-          if (!res.ok) continue;
-          let text = await res.text();
-          let xml = text;
+        // Cari gambar, deskripsi, dan tanggal di baris-baris berikutnya sampai judul berikutnya
+        let gambar = '';
+        let ringkasan = '';
+        let tanggal = '';
 
-          if (proxies[i].indexOf('allorigins.win/get') !== -1) {
-            try {
-              const j = JSON.parse(text);
-              xml = j.contents || '';
-            } catch (e) { continue; }
+        for (let j = i + 1; j < lines.length && j < i + 8; j++) {
+          const line = lines[j].trim();
+          if (line.startsWith('### [')) break;
+
+          // gambar: ![Image N](url)
+          const imgMatch = line.match(/!\[[^\]]*\]\((https?:\/\/[^)]+)\)/);
+          if (imgMatch && !gambar) gambar = imgMatch[1];
+
+          // deskripsi: baris yang sama dengan gambar atau baris teks setelahnya
+          if (!ringkasan) {
+            let desc = line
+              .replace(/!\[[^\]]*\]\([^)]+\)/g, '')
+              .replace(/\[[^\]]*\]\([^)]+\)/g, '')
+              .replace(/\\\[\.\.\.\\\]/g, '')
+              .trim();
+            if (desc.length > 20) ringkasan = desc;
           }
 
-          if (proxies[i].indexOf('r.jina.ai') !== -1) {
-            const idx = xml.indexOf('<rss');
-            if (idx !== -1) xml = xml.slice(idx);
+          // tanggal: baris berformat "Wed, 30 Dec 2026 ..."
+          const dateMatch = line.match(/^[A-Z][a-z]{2},\s+\d{1,2}\s+[A-Z][a-z]{2}\s+\d{4}/);
+          if (dateMatch && !tanggal) {
+            tanggal = line;
+            break;
           }
+        }
 
-          if (xml.indexOf('<item>') !== -1) return xml;
-        } catch (e) { /* coba proxy berikutnya */ }
+        ringkasan = decodeHtml(ringkasan).replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+        if (ringkasan.length > 180) ringkasan = ringkasan.slice(0, 180) + '…';
+
+        list.push({ judul: decodeHtml(judul), link, gambar, ringkasan, tanggal });
       }
-      return '';
+
+      return list;
     }
 
     async function loadBerita() {
       const wrap = document.getElementById('beritaWrap');
       wrap.innerHTML = '<div class="empty">Memuat berita...</div>';
 
-      const xmlText = await ambilXml();
+      try {
+        const res = await fetch(JINA_URL, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const text = await res.text();
 
-      if (!xmlText) {
-        wrap.innerHTML = '<div class="empty">Gagal memuat berita. Coba lagi nanti.</div>';
-        return;
+        const berita = parseBeritaJina(text);
+        if (!berita.length) {
+          wrap.innerHTML = '<div class="empty">Belum ada berita dari web desa.</div>';
+          return;
+        }
+
+        wrap.innerHTML = berita.slice(0, 12).map(function (b) {
+          return '' +
+            '<article class="berita-card reveal visible">' +
+              (b.gambar ? '<div class="berita-thumb"><img src="' + esc(b.gambar) + '" alt="" loading="lazy" onerror="this.parentElement.style.display=\'none\'"></div>' : '') +
+              '<div class="berita-top">' +
+                '<span class="berita-cat">Berita Desa</span>' +
+                '<span class="berita-date">' + esc(fmtTanggal(b.tanggal)) + '</span>' +
+              '</div>' +
+              '<h3>' + esc(b.judul) + '</h3>' +
+              '<p>' + esc(b.ringkasan) + '</p>' +
+              '<div class="berita-foot">' +
+                '<a class="btn btn-yellow" href="' + esc(b.link) + '" target="_blank" rel="noopener">Baca di Web Desa →</a>' +
+              '</div>' +
+            '</article>';
+        }).join('');
+      } catch (err) {
+        wrap.innerHTML = '<div class="empty">Gagal memuat berita: ' + esc(err.message) + '</div>';
       }
-
-      const parser = new DOMParser();
-      const xml = parser.parseFromString(xmlText, 'text/xml');
-      const items = Array.from(xml.querySelectorAll('item')).slice(0, 12);
-
-      if (!items.length) {
-        wrap.innerHTML = '<div class="empty">Belum ada berita dari web desa.</div>';
-        return;
-      }
-
-      wrap.innerHTML = items.map(function (item) {
-        const judul = item.querySelector('title') ? item.querySelector('title').textContent : '';
-        const link = item.querySelector('link') ? item.querySelector('link').textContent : '';
-        const tanggal = item.querySelector('pubDate') ? item.querySelector('pubDate').textContent : '';
-        const kategori = item.querySelector('category') ? item.querySelector('category').textContent : '';
-        const desc = item.querySelector('description') ? item.querySelector('description').textContent : '';
-
-        const gambar = ambilGambar(desc);
-        let ringkasan = bersihkan(desc);
-        if (ringkasan.length > 180) ringkasan = ringkasan.slice(0, 180) + '…';
-
-        return '' +
-          '<article class="berita-card reveal visible">' +
-            (gambar ? '<div class="berita-thumb"><img src="' + esc(gambar) + '" alt="" loading="lazy" onerror="this.parentElement.style.display=\'none\'"></div>' : '') +
-            '<div class="berita-top">' +
-              (kategori ? '<span class="berita-cat">' + esc(kategori) + '</span>' : '') +
-              '<span class="berita-date">' + esc(fmtDate(tanggal)) + '</span>' +
-            '</div>' +
-            '<h3>' + esc(judul) + '</h3>' +
-            '<p>' + esc(ringkasan) + '</p>' +
-            '<div class="berita-foot">' +
-              '<a class="btn btn-yellow" href="' + esc(link) + '" target="_blank" rel="noopener">Baca di Web Desa →</a>' +
-            '</div>' +
-          '</article>';
-      }).join('');
     }
 
     loadBerita();
