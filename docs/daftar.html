@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Daftar Anggota — Forum Anak Peduli</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -22,7 +23,7 @@
       <ul class="nav-links" id="navLinks">
         <li><a href="index.html">Beranda</a></li>
         <li><a href="daftar.html" class="active">Daftar Anggota</a></li>
-        <li><a href="papan.html">Papan Aspirasi</a>
+        <li><a href="papan.html">Papan Aspirasi</a></li>
         <li><a href="berita.html">Berita</a></li>
         <li><a href="statistik.html">Statistik</a></li>
         <li><a href="struktur.html">Struktur</a></li>
@@ -63,6 +64,14 @@
         <div>
           <label>Dusun (opsional)</label>
           <input type="text" id="dusun" placeholder="Contoh: Dusun A">
+        </div>
+        <div>
+          <label>Nama Ayah *</label>
+          <input type="text" id="namaAyah" required placeholder="Contoh: Ahmad">
+        </div>
+        <div>
+          <label>Nama Ibu *</label>
+          <input type="text" id="namaIbu" required placeholder="Contoh: Siti">
         </div>
         <button type="submit" id="btnDaftar">Daftar Sekarang</button>
       </form>
@@ -116,7 +125,9 @@
         umur: Number(document.getElementById('umur').value),
         jk: document.getElementById('jk').value,
         sekolah: document.getElementById('sekolah').value.trim(),
-        dusun: document.getElementById('dusun').value.trim()
+        dusun: document.getElementById('dusun').value.trim(),
+        namaAyah: document.getElementById('namaAyah').value.trim(),
+        namaIbu: document.getElementById('namaIbu').value.trim()
       };
 
       try {
@@ -136,11 +147,11 @@
             '<p><strong>ID Anggota:</strong> ' + esc(json.id) + '</p>' +
             '<p><strong>Inisial:</strong> ' + esc(json.inisial) + '</p>' +
             '<p><strong>Kategori:</strong> ' + esc(json.kategori) + '</p>' +
-            '<p style="font-size:.85rem;color:var(--muted);margin-top:.6rem">Simpan ID ini untuk mengirim aspirasi.</p>' +
-            '<a href="tulis.html" class="btn btn-white" style="background:var(--tosca);color:#fff;margin-top:.8rem">Lanjut Tulis Pendapat →</a>' +
+            '<p style="font-size:.85rem;color:var(--gray);margin-top:.6rem">Simpan ID ini untuk mengirim aspirasi.</p>' +
+            '<a href="tulis.html" class="btn btn-yellow" style="margin-top:.8rem">Lanjut Tulis Pendapat →</a>' +
           '</div>';
       } catch (err) {
-        hasil.innerHTML = '<div class="empty" style="border-color:var(--danger);color:var(--danger)">❌ ' + esc(err.message) + '</div>';
+        hasil.innerHTML = '<div class="empty" style="border-color:var(--pink);color:var(--pink)">❌ ' + esc(err.message) + '</div>';
       } finally {
         btn.disabled = false;
         btn.textContent = 'Daftar Sekarang';
