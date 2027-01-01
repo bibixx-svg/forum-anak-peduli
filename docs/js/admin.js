@@ -19,18 +19,18 @@
     return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
   }
 
-  /* ---------- DEFINSIKAN SEMUA FUNGSI DULU ---------- */
+  /* ---------- ANGGOTA ---------- */
   window.loadAnggota = async function () {
     const tbody = document.getElementById('tableAnggota');
     if (!tbody) return;
-    tbody.innerHTML = '<tr><td colspan="8"><div class="empty">Memuat...</div></td></tr>';
+    tbody.innerHTML = '<tr><td colspan="10"><div class="empty">Memuat...</div></td></tr>';
     try {
       const res = await fetch(API_URL + '?action=anggota&token=' + encodeURIComponent(ADMIN_TOKEN));
       const json = await res.json();
       if (!json.ok) throw new Error(json.error || 'Gagal memuat');
       const data = json.data || [];
       if (!data.length) {
-        tbody.innerHTML = '<tr><td colspan="8"><div class="empty">Belum ada anggota.</div></td></tr>';
+        tbody.innerHTML = '<tr><td colspan="10"><div class="empty">Belum ada anggota.</div></td></tr>';
         return;
       }
       tbody.innerHTML = data.map(function (a) {
@@ -43,13 +43,16 @@
           '<td>' + esc(a.JenisKelamin) + '</td>' +
           '<td>' + esc(a.AsalSekolah) + '</td>' +
           '<td>' + esc(a.Dusun) + '</td>' +
+          '<td>' + esc(a.NamaAyah || '-') + '</td>' +
+          '<td>' + esc(a.NamaIbu || '-') + '</td>' +
         '</tr>';
       }).join('');
     } catch (err) {
-      tbody.innerHTML = '<tr><td colspan="8"><div class="empty">Gagal: ' + esc(err.message) + '</div></td></tr>';
+      tbody.innerHTML = '<tr><td colspan="10"><div class="empty">Gagal: ' + esc(err.message) + '</div></td></tr>';
     }
   };
 
+  /* ---------- ASPIRASI ---------- */
   window.loadAspirasi = async function () {
     const wrap = document.getElementById('aspirasiList');
     if (!wrap) return;
@@ -179,7 +182,7 @@
     window.loadAnggota();
   }
 
-  /* ---------- NAVIGASI SECTION (pasang sebelum showAdmin) ---------- */
+  /* ---------- NAVIGASI SECTION ---------- */
   document.querySelectorAll('#sidebarMenu a').forEach(function (a) {
     a.addEventListener('click', function (e) {
       e.preventDefault();
@@ -218,7 +221,7 @@
     });
   }
 
-  /* ---------- AUTO LOGIN (setelah semua fungsi siap) ---------- */
+  /* ---------- AUTO LOGIN ---------- */
   if (localStorage.getItem(AUTH_KEY)) {
     showAdmin();
   }
