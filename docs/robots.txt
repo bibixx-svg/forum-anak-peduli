@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://forum.desasiddo.id/sitemap.txt
+Sitemap: https://forumanak.desasiddo.id/sitemap.txt
